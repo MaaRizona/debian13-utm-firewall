@@ -1,7 +1,0 @@
-1. dodanie reguł:
-
-# Grafana (3000) i Loki (3100)
-iifname { $WAN_IF, $LAN_IF } tcp dport { 3000, 3100 } Accept
-
-2. Dodane Loki jako źródło danych w Grafanie
-3. Zainstalowanie Grafana Alloy
