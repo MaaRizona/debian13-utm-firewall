@@ -1,0 +1,31 @@
+loki.write "local_loki" {
+  endpoint {
+    url = "http://10.1.1.100:3100/loki/api/v1/push"
+  }
+}
+
+loki.source.journal "system_journal" {
+  max_age = "12h"
+  labels = {
+    host = "utm-gateway",
+    job  = "journal",
+    env  = "lab",
+  }
+  forward_to = [loki.write.local_loki.receiver]
+}
+
+local.file_match "suricata_eve" {
+  path_targets = [
+    {
+      __path__ = "/var/log/suricata/eve.json",
+      host     = "utm-gateway",
+      job      = "suricata",
+      env      = "lab",
+    },
+  ]
+}
+
+loki.source.file "suricata_logs" {
+  targets    = local.file_match.suricata_eve.targets
+  forward_to = [loki.write.local_loki.receiver]
+}
